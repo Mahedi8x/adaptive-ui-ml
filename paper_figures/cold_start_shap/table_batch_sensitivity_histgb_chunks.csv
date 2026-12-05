@@ -1,0 +1,5 @@
+Training Strategy,Num Batches,Approx. Batch Size,Unseen BB-MAS Acc (%),Macro F1 (%),Delta vs Full-Batch (%)
+Full-Batch (100% Data),1,5736,91.87,91.86,0.00% (Baseline)
+Batch-Wise (4 Chunks),4,1434,59.72,58.43,-32.15%
+Batch-Wise (8 Chunks),8,717,40.36,39.93,-51.51%
+Batch-Wise (16 Chunks),16,359,64.75,63.38,-27.12%

@@ -1,0 +1,6 @@
+MLP Batch Size,Batches / Epoch,Epochs Run,Unseen BB-MAS Acc (%),Macro F1 (%),Gap vs HistGB Full-Batch (%)
+64,90,52,64.16,64.23,-27.71%
+128,45,75,63.58,63.31,-28.30%
+200 (Saved Default),29,300,65.2,65.24,-26.68%
+512,12,85,59.94,59.28,-31.93%
+Full (5736),1,150,59.41,59.23,-32.46%
