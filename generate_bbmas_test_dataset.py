@@ -5,7 +5,7 @@ import os
 import numpy as np
 import pandas as pd
 
-# Paths
+# file path gulo set korlam
 BBMAS_RAW_ROOT = r"c:\Users\Mehedi\OneDrive\Attachments\Desktop\reseach_data\BB-MAS_Dataset\BB-MAS_Dataset"
 BASE_DIR       = r"C:\adavtive_dataset"
 RAW_BBMAS_DIR  = os.path.join(BASE_DIR, "raw_data", "bbmas")
@@ -15,7 +15,7 @@ OUT_DIR        = os.path.join(BASE_DIR, "processed")
 os.makedirs(RAW_BBMAS_DIR, exist_ok=True)
 os.makedirs(OUT_DIR, exist_ok=True)
 
-# Load extracted BB-MAS activity features (or extract from raw sensor logs if missing)
+# BB-MAS extracted csv thakle load korbo, na thakle raw sensor theke banabo
 if os.path.exists(RAW_BBMAS_CSV):
     print(f"Loading BB-MAS features from {RAW_BBMAS_CSV}")
     raw_bbmas_df = pd.read_csv(RAW_BBMAS_CSV)
@@ -132,7 +132,7 @@ else:
 
 print(f"      BB-MAS loaded: {raw_bbmas_df.shape[0]} rows, {raw_bbmas_df['user_id'].nunique()} users")
 
-# 2. Apply Identical Multi-Domain Biomechanical Fitts' Law Formula
+# HMOG er moton same formula diye BB-MAS er feature ar label banaitesi
 print("\n[2/2] Computing Multi-Feature Biomechanical Metrics & Balanced Target Labels...")
 ready_test_rows = []
 
@@ -147,14 +147,14 @@ for _, row in raw_bbmas_df.iterrows():
     tx      = float(np.clip(row['touch_x_mean'] if pd.notna(row['touch_x_mean']) else 600.0, 45.0, 1605.0))
     ty      = float(np.clip(row['touch_y_mean'] if pd.notna(row['touch_y_mean']) else 750.0, 12.0, 1925.0))
 
-    # Normalized physical factors in [0, 1]
+    # feature gulo 0-1 range e anlam
     dur_norm     = float(np.clip((dur_ms - 120.0) / (750.0 - 120.0), 0.0, 1.0))
     contact_norm = float(np.clip((c_size - 0.019) / (0.032 - 0.019), 0.0, 1.0))
     swipe_norm   = float(np.clip((sw_spd - 500.0) / (2200.0 - 500.0), 0.0, 1.0))
     reach_norm   = float(np.clip(((tx - 650.0) / 550.0)**2 * 0.45 + ((ty - 750.0) / 650.0)**2 * 0.55, 0.0, 1.0))
     err_norm     = float(np.clip(bk_rate / 0.20, 0.0, 1.0))
 
-    # A. Physical Touch Target Miss Rate (Distinct from backspace_rate!)
+    # touch miss rate calculate kortesi
     miss_raw = (
         0.025
         + 0.052 * walk
@@ -168,14 +168,14 @@ for _, row in raw_bbmas_df.iterrows():
     miss_rate = float(np.clip(miss_raw, 0.02, 0.38))
     tap_acc   = 1.0 - miss_rate
 
-    # B. Multi-Factor Cognitive-Motor Reaction Latency (ms)
+    # reaction time calculate kortesi
     reaction_ms = float(np.clip(
         360.0 - 0.70 * typ_spd + 0.18 * dur_ms + 42.0 * walk + 0.06 * sw_dst + 45.0 * err_norm,
         180.0, 680.0
     ))
     reaction_norm = float(np.clip((reaction_ms - 180.0) / (620.0 - 180.0), 0.0, 1.0))
 
-    # C. Multi-Domain Biomechanical Decision Score (Connects ALL 13 features!)
+    # 13 ta feature milaye target button size thik kortesi
     p_walk        = 1.0 if walk == 1 else 0.0
     p_touch       = (1.0 if dur_ms > 460.0 else 0.0) + (0.8 if c_size > 0.0254 else 0.0)
     p_swipe_reach = 0.7 if (sw_dst > 365.0 or ty > 920.0 or sw_spd > 1480.0 or tx > 900.0) else 0.0
@@ -185,13 +185,13 @@ for _, row in raw_bbmas_df.iterrows():
     total_score = p_walk + p_touch + p_swipe_reach + p_typing + p_error
 
     if total_score >= 4.75:
-        target_btn = 3  # Extra Large (64dp)
+        target_btn = 3  # boro button 64dp
     elif total_score >= 3.25:
-        target_btn = 2  # Large (56dp)
+        target_btn = 2  # large 56dp
     elif total_score >= 1.75:
-        target_btn = 1  # Default (48dp)
+        target_btn = 1  # normal default 48dp
     else:
-        target_btn = 0  # Small (40dp)
+        target_btn = 0  # choto 40dp
 
     ready_test_rows.append({
         "user_id": f"bbmas_{row['user_id']}",
@@ -215,7 +215,7 @@ for _, row in raw_bbmas_df.iterrows():
 
 ready_bbmas_df = pd.DataFrame(ready_test_rows)
 
-# Exact 25% per class via stratified undersampling (keeps 100% real human sessions)
+# 4 ta class soman 25% kore balance korlam
 min_count = ready_bbmas_df["target_button_size"].value_counts().min()
 ready_bbmas_df = pd.concat(
     [grp.sample(min_count, random_state=42) for _, grp in ready_bbmas_df.groupby("target_button_size")],
