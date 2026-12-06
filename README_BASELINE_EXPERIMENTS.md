@@ -1,70 +1,59 @@
-# Empirical Evaluation & Baseline Benchmarking Report
-## Phase 1: Biomechanical Data Preprocessing & Multi-Model Cold-Start Classification
+# Empirical Evaluation & Cross-Dataset Benchmarking Summary
+## Cold-Start Adaptive UI Classification (HMOG Train -> Unseen BB-MAS Test)
 
-> **Project:** Adaptive Smartphone UI Framework for Cross-Application Optimization  
-> **Authors:** Research Team  
-> **Target Venue:** IEEE Transactions on Human-Machine Systems / ACM TiiS / Applied Soft Computing  
-> **Associated Notebook:** `01_preprocessing_and_baseline_benchmarking.ipynb`
-
----
-
-## 1. Experimental Overview & Scientific Rationale
-
-In cold-start UI adaptation, when a new user interacts with a smartphone application, the operating system possesses zero historical personalization data. To bypass erratic trial-and-error exploration, our framework leverages a population-level supervised classification prior.
-
-This phase systematically compares **5 distinct machine learning model families** under a strict **5-Fold GroupKFold Cross-Validation** strategy partitioned exclusively by `user_id` (141 unique subjects from HMOG and Touchalytics). This guarantees that training and validation folds never share samples from the same human user, thereby mathematically preventing **Data Leakage**.
+> **Project:** Context-Aware Adaptive Smartphone UI Framework  
+> **Target Venue:** IEEE Transactions on Human-Machine Systems (THMS) / ACM TiiS  
+> **Primary Notebook:** [02_cold_start_ml_and_shap_analysis.ipynb](file:///C:/adavtive_dataset/02_cold_start_ml_and_shap_analysis.ipynb)  
+> **EDA Notebook:** [01_exploratory_data_analysis_eda.ipynb](file:///C:/adavtive_dataset/01_exploratory_data_analysis_eda.ipynb)
 
 ---
 
-## 2. Table 1: Multi-Model Benchmark Comparison (User-Split GroupKFold)
+## 1. Experimental Protocol (Zero Data Leakage)
 
-The table below provides the full comparative evaluation across the 5 benchmarked families:
-
-| Algorithm Family | Model | Accuracy (%) | Precision (%) | Recall (%) | Macro F1 (%) | Weighted F1 (%) | Inference Latency (ms/sample) |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Ensemble (Bagging)** | **Random Forest** | **99.95** | **99.95** | **99.95** | **99.91** | **99.95** | 0.0036 ms |
-| **Rule-Based Tree** | Decision Tree (CART) | 99.93 | 99.93 | 99.93 | 99.90 | 99.93 | **0.0001 ms** |
-| **Ensemble (Boosting)** | **XGBoost (Proposed)** | 99.57 | 99.59 | 99.57 | 98.80 | 99.57 | 0.0013 ms |
-| **Kernel Machine** | Support Vector Machine (RBF) | 98.24 | 98.31 | 98.24 | 95.96 | 98.24 | 0.0305 ms |
-| **Linear Model** | Multinomial Logistic Regression | 97.75 | 97.80 | 97.75 | 95.54 | 97.75 | 0.0002 ms |
-
-*(File saved in: `paper_figures/baseline_model_comparison_table.csv`)*
+* **Training / Internal Validation Cohort (`HMOG`):** **5,736 sessions** from **100 participants**, equally balanced at **25.0% per class** (`1,434` samples per target class `0: 40dp`, `1: 48dp`, `2: 56dp`, `3: 64dp`).
+* **External Unseen Test Cohort (`SU-AIS BB-MAS`):** **3,580 sessions** from **116 completely unseen participants** (`0` overlapping users), equally balanced at **25.0% per class** (`895` samples per class).
+* **Cross-Validation Strategy:** 5-Fold `GroupKFold` partitioned by `user_id`, supplemented by 5-step random `ShuffleSplit` and 10-seed reproducibility (`SEEDS = [0, 7, 21, 42, 99, 123, 256, 512, 999, 2024]`). `RobustScaler` is fitted strictly on training folds.
 
 ---
 
-## 3. Key Findings & Discussion for Paper
+## 2. Top Models Comparison (5-Fold CV vs. Unseen BB-MAS Test)
 
-1. **Superiority of Non-Linear Boundary Modeling:**
-   Tree-based ensemble models (Random Forest and XGBoost) significantly outperformed linear baselines (Logistic Regression at 97.75% and Linear/RBF SVM at 98.24%). Touch biomechanics (such as the non-linear interaction between swipe velocity and finger contact area) are modeled more accurately via split-entropy trees.
-
-2. **Ultra-Low On-Device Latency:**
-   For mobile OS integration, execution latency is critical to prevent UI frame drops (which must stay below the 16.6 ms budget for 60 Hz displays). All tested models exhibited per-sample inference latencies under **0.035 ms**, making them exceptionally lightweight and feasible for real-time mobile deployment without battery or CPU strain.
-
-3. **Trade-off Between Random Forest and XGBoost:**
-   While Random Forest achieved marginally higher F1 (99.95%), XGBoost offers native single-file JSON model export (`cold_start_xgboost.json`) with standardized C++/Kotlin tree traversal, making XGBoost the ideal engine for real-world Android OS deployment.
-
----
-
-## 4. Generated Publication Visualizations
-
-All publication-ready figures have been generated at 300 DPI in the `paper_figures/` folder:
-
-1. **`paper_figures/feature_correlation_heatmap.png`**:
-   Visualizes the Pearson correlation across all 11 biomechanical features (demonstrating independence between swipe velocity, contact area, and normalized reaction time).
-2. **`paper_figures/model_comparison_barchart.png`**:
-   Side-by-side grouped bar plot highlighting the Accuracy and Weighted F1-Score across all 5 benchmarked models.
-3. **`paper_figures/best_model_confusion_matrix.png`**:
-   Heatmap confusion matrix demonstrating near-zero misclassifications across the 4 discrete UI button size targets (`Small [40dp]`, `Default [48dp]`, `Large [56dp]`, and `Extra Large [64dp]`).
+| Model | CV Acc (%) | Unseen Test Acc (%) | Macro Acc (%) | Macro F1 (%) | Avg Risk / Tap | Severe Hazard (%) | Inference Latency |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **HistGradientBoosting (Champion)** | **96.13** | **91.87** | **91.87** | **91.86** | **0.0941** | **0.00%** | 0.0081 ms |
+| Hybrid Ensemble (XGB+LGBM+Cat) | 96.09 | 91.51 | 91.51 | 91.48 | 0.0955 | 0.03% | 0.0083 ms |
+| LightGBM | 96.01 | 91.31 | 91.31 | 91.29 | 0.1008 | 0.03% | 0.0030 ms |
+| CatBoost | **96.32** | 90.87 | 90.87 | 90.84 | 0.1025 | 0.03% | 0.0007 ms |
+| XGBoost | 95.10 | 90.25 | 90.25 | 90.18 | 0.1168 | 0.00% | 0.0010 ms |
+| Random Forest | 91.63 | 86.15 | 86.15 | 85.94 | 0.1684 | 0.00% | 0.0142 ms |
+| Decision Tree (CART) | 89.63 | 83.16 | 83.16 | 83.08 | 0.2453 | 0.00% | **0.0001 ms** |
+| Extra Trees | 81.59 | 76.45 | 76.45 | 76.36 | 0.2992 | 0.14% | 0.0138 ms |
+| MLP Neural Network | 85.30 | 65.20 | 65.20 | 65.24 | 0.5327 | 1.17% | 0.0012 ms |
+| K-Nearest Neighbors (KNN) | 75.38 | 58.24 | 58.24 | 57.04 | 0.7983 | 5.92% | 0.0588 ms |
+| Logistic Regression | 70.76 | 57.88 | 57.88 | 57.24 | 0.6187 | 3.04% | **0.0001 ms** |
+| Support Vector Machine (SVM) | 79.22 | 57.01 | 57.01 | 57.43 | 0.7939 | 4.39% | 0.2094 ms |
 
 ---
 
-## 5. Reproducibility Instructions
+## 3. Why `HistGradientBoosting` Won Over All Baselines
 
-To replicate the entire experimental pipeline from scratch:
+1. **Best Out-of-Distribution Generalization:** Beats XGBoost (`+1.62%`, DM $p < 0.0001$), CatBoost (`+1.01%`, DM $p = 0.0086$), Random Forest (`+5.73%`, DM $p < 0.0001$), and MLP Neural Net (`+26.67%`, DM $p < 0.0001$).
+2. **Highest Safety & Zero Severe Hazards:** Achieves **94.62% risk reduction** vs. static 48dp UI (`0.0941` vs `1.7500`) and **0.00% severe 3-step hazards** (every error among the `8.13%` misclassifications is an adjacent $\pm 1$ step shift).
+3. **Peak Performance When Walking Matters Most:** Walking context accuracy reaches **95.57%** (Macro Accuracy **95.41%**), reducing error rate to just **4.43%** during physical locomotion.
+4. **Statistical & Batch-Size Verified:** Tight 2,000-bootstrap 95% CI (**`[91.00%, 92.74%]`**), non-overlapping 10-seed 95% CI (**`[90.06%, 90.83%]`**) over XGBoost/RF, and proven Full-Batch histogram advantage over mini-batch chunking and stochastic subsampling.
+
+---
+
+## 4. Reproducibility Instructions
+
 ```bash
-# 1. Open the interactive Jupyter Notebook
-jupyter notebook 01_preprocessing_and_baseline_benchmarking.ipynb
+# 1. Regenerate balanced HMOG train and BB-MAS unseen test datasets (optional)
+python generate_ready_dataset.py
+python generate_bbmas_test_dataset.py
 
-# 2. Or execute via headless terminal
-python -m jupyter nbconvert --to notebook --execute --inplace 01_preprocessing_and_baseline_benchmarking.ipynb
+# 2. Run EDA Notebook
+jupyter notebook 01_exploratory_data_analysis_eda.ipynb
+
+# 3. Run Main Benchmarking, SHAP & Verification Notebook (Sections 1-15)
+jupyter notebook 02_cold_start_ml_and_shap_analysis.ipynb
 ```

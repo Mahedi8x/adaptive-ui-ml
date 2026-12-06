@@ -1,52 +1,76 @@
-# Adaptive UI Dataset - Data Dictionary & Guide
+# Adaptive Smartphone UI Dataset & Cold-Start ML Pipeline
 
-এই ফোল্ডারে (`adavtive_dataset`) HMOG এবং Touchalytics এর মূল র ডেটাসেটসমূহ এবং মডেল ট্রেইনের জন্য প্রস্তুতকৃত ফাইনাল ডেটাসেট সাজানো হয়েছে।
+এই ফোল্ডারে (`adavtive_dataset`) **HMOG (Train)** এবং **SU-AIS BB-MAS (100% Unseen External Test)** র ডেটাসেট, প্রি-প্রসেসড ব্যালেন্সড ডেটাসেট, **১২টি মডেলের SOTA বেঞ্চমার্কিং**, এবং সম্পূর্ণ **Statistical, Calibration, Risk ও Batch-Size ভেরিফিকেশন** সংরক্ষিত আছে।
 
 ---
 
-## 📁 ফোল্ডার স্ট্রাকচার
+## 📁 প্রজেক্ট ফোল্ডার স্ট্রাকচার
 
 ```text
 adavtive_dataset/
 ├── raw_data/
 │   ├── hmog/
-│   │   ├── hmog_activity_features.csv  (১০০ জন ইউজারের ১২,৪১৯ টি র সেশন/অ্যাক্টিভিটি)
-│   │   └── hmog_user_profiles.csv     (১০০ জন ইউজারের ওভারঅল প্রোফাইল)
-│   └── touchalytics/
-│       ├── data.csv                    (৫০ MB র টাচ লগ - ২,১১,৫৮০+ টাচ ইভেন্ট)
-│       ├── featMat.csv                 (২১,১৫৮ টি প্রি-প্রসেসড স্ট্রোক ডেটা)
-│       └── featureString.txt           (৩৪টি মূল ফিচারের নাম ও বিবরণ)
+│   │   ├── hmog_activity_features.csv          (১০০ জন ইউজারের র সেশন ডেটা)
+│   │   └── hmog_user_profiles.csv              (১০০ জন ইউজারের প্রোফাইল)
+│   └── bbmas/
+│       ├── bbmas_activity_features.csv         (১১৬ জন আনসিন ইউজারের র অ্যাক্টিভিটি ডেটা)
+│       └── bbmas_user_profiles.csv             (১১৬ জন ইউজারের প্রোফাইল)
 ├── processed/
-│   └── final_ready_dataset.csv         (মডেল ট্রেইনিংয়ের জন্য প্রস্তুত ৭,৪২৬ টি রো)
-└── generate_ready_dataset.py           (র ডেটা থেকে প্রস্তুতকৃত ডেটাসেট তৈরির স্ক্রিপ্ট)
+│   ├── final_ready_dataset.csv                 (Train/Val: HMOG — ৫,৭৩৬ রো, ১০০ ইউজার, প্রতি ক্লাসে ২৫% [১,৪৩৪])
+│   └── bbmas_test_ready_dataset.csv            (External Test: BB-MAS — ৩,৫৮০ রো, ১১৬ ইউজার, প্রতি ক্লাসে ২৫% [৮৯৫])
+├── saved_models/
+│   ├── HistGradientBoosting.pkl                (🏆 Champion Cold-Start Model — 91.87% Unseen Test Acc)
+│   ├── robust_feature_scaler.pkl               (HMOG-এ ফিটকৃত RobustScaler — জিরো লিকেজ)
+│   └── ...                                     (বাকি ১১টি বেসলাইন মডেল: Hybrid Ensemble, LightGBM, CatBoost, XGBoost, RF, MLP, SVM ইত্যাদি)
+├── paper_figures/
+│   ├── eda/                                    (EDA ফিগার fig1–fig5 ও summary table CSV)
+│   └── cold_start_shap/                        (সব মূল ফিগার fig6–fig10, Loss, Calibration, Risk, CI, Batch-Size ও CSV টেবিল)
+├── model_outputs/                              (৯৫% Confidence Interval ও রিপোর্ট CSV)
+├── generate_ready_dataset.py                   (HMOG -> final_ready_dataset.csv স্ক্রিপ্ট)
+├── generate_bbmas_test_dataset.py              (BB-MAS -> bbmas_test_ready_dataset.csv স্ক্রিপ্ট)
+├── 01_exploratory_data_analysis_eda.ipynb      (সম্পূর্ণ EDA নোটবুক)
+└── 02_cold_start_ml_and_shap_analysis.ipynb    (মূল ১২-মডেল বেঞ্চমার্ক, SHAP ও Section 1–15 ভেরিফিকেশন নোটবুক)
 ```
 
 ---
 
-## 📊 ফাইনাল ডেটাসেট কলাম ও বিবরণ (`processed/final_ready_dataset.csv`)
+## 🏆 মূল ফলাফল ও চ্যাম্পিয়ন মডেল (`HistGradientBoosting`)
 
-| কলামের নাম | ডেটা টাইপ | মান বা রেঞ্জ | কাজ / অর্থ |
-| :--- | :--- | :--- | :--- |
-| `user_id` | String | `hmog_xxx`, `touch_xxx` | ইউজারের ইউনিক আইডি (GroupKFold স্প্লিটে দরকার) |
-| `session_id` | String | সেশন আইডি | নির্দিষ্ট ইন্টারঅ্যাকশন বা সেশনের ট্র্যাকিং |
-| `source_dataset` | String | HMOG / Touchalytics | ডেটা কোন সোর্স থেকে এসেছে |
-| `context_is_walking` | Binary | `0` (বসা), `1` (হাঁটা) | ইউজার কি হাঁটছিল নাকি স্থির ছিল |
-| `touch_duration_mean_ms` | Float | ms (যেমন: 80.5) | স্ক্রিনে আঙুল কতক্ষণ স্পর্শ করেছিল |
-| `swipe_speed_mean_pxps` | Float | px/sec (যেমন: 650.2) | আঙুল সোয়াইপ বা স্ক্রোল করার গতি |
-| `swipe_distance_mean_px` | Float | পিক্সেল | এক সোয়াইপে কতদূর ড্র্যাগ করেছে |
-| `typing_speed_kpm` | Float | কী/মিনিট | কিবোর্ডে লেখার গতি (HMOG-এ আছে) |
-| `backspace_rate` | Float | 0.0 - 1.0 | ব্যাকস্পেস ব্যবহারের অনুপাত (টাইপিং ভুলের পরিমাপ) |
-| `contact_size_mean` | Float | 0.0 - 1.0 | স্ক্রিনে আঙুলের ক্ষেত্রফল/সাইজ |
-| `touch_x_mean` | Float | পিক্সেল | ট্যাপের X অবস্থান (হাতের পজিশন বুঝতে) |
-| `touch_y_mean` | Float | পিক্সেল | ট্যাপের Y অবস্থান (বুড়ো আঙুলের নাগাল বুঝতে) |
-| `tap_accuracy` | Float | 0.0 - 1.0 | ট্যাপের সঠিকতা |
-| `miss_rate` | Float | 0.0 - 1.0 | ভুল জায়গায় ট্যাপ পড়ার অনুপাত |
-| `reaction_time_mean_ms` | Float | ms (যেমন: 350.0) | টাস্ক দেখে ট্যাপ করতে কত সময় নিল |
-| `reaction_time_norm` | Float | 0.0 - 1.0 | নরমালাইজড রিঅ্যাকশন টাইম |
-| **`target_button_size`** | **Integer** | **0, 1, 2, 3** | **🎯 মডেলের Target Label** <br>• `0`: Small (40dp)<br>• `1`: Default (48dp)<br>• `2`: Large (56dp)<br>• `3`: Extra Large (64dp) |
+| মূল্যায়ন ধাপ / মেট্রিক | ফলাফল |
+| :--- | :--- |
+| **Champion Model** | **`HistGradientBoostingClassifier`** (`max_iter=200, max_depth=6, lr=0.08`, Full-Batch `5,736`) |
+| **5-Fold GroupKFold CV (HMOG)** | **96.13%** Accuracy \| **96.09%** Macro F1 \| **96.13%** Weighted F1 |
+| **Unseen BB-MAS External Test (116 Users, 3,580 Taps)** | **91.87%** Accuracy \| **91.87%** Macro Accuracy \| **91.86%** Macro F1 |
+| **Context Breakdown (Sitting vs. Walking)** | Sitting: **89.31%** (Macro **88.96%**) \| Walking: **95.57%** (Macro **95.41%**) |
+| **5-Step Shuffle-Split / 10-Seed Stability** | Shuffle-Split: **90.70 ± 0.66%** \| 10-Seed: **90.45 ± 0.54%** (`95% CI: [90.06%, 90.83%]`) |
+| **Bootstrap 95% CI (B = 2,000) & Wilson CI** | Bootstrap: **91.86% `[91.00%, 92.74%]`** \| Wilson Score: **91.87% `[90.93%, 92.72%]`** |
+| **Error Severity & Cost-Sensitive Risk** | Exact Match: **91.87%** \| Adjacent ±1 Error: **8.13%** \| **Severe Hazard = 0.00%** \| **94.62% Risk Reduction** (`0.0941` vs Static `1.7500`) |
+| **Probability Calibration** | Brier Score: **0.0351** \| Expected Calibration Error (ECE): **5.38%** |
+| **Inference Speed** | **0.0081 ms / sample** (Android 60 FPS `16.6 ms` বাজেটের তুলনায় তাৎক্ষণিক) |
 
 ---
 
-## 🚀 পরবর্তী ধাপ:
-1. এই ডেটাসেট ব্যবহার করে Cold-Start Classifier (XGBoost / Random Forest) ট্রেন করা।
-2. বাটন সাইজের অ্যাডাপ্টেশন যাচাই করার জন্য RL Agent (Contextual Bandit বা Q-learning) চালানো।
+## 📊 ডেটাসেট কলাম ও বায়োমেকানিক্যাল ফিচার (`13 Input Features + Target`)
+
+| কলামের নাম | ধরন | মান / রেঞ্জ | বিবরণ |
+| :--- | :--- | :--- | :--- |
+| `user_id`, `session_id`, `source_dataset` | Metadata | String | ইউজার আইডি (`hmog_xxx` / `bbmas_xxx`), সেশন ও সোর্স (`0` ইউজার ওভারল্যাপ) |
+| `context_is_walking` | Binary Feature | `0` (Sitting), `1` (Walking) | ইউজার স্থির বসে আছে নাকি হাঁটছে |
+| `touch_duration_mean_ms` | Float Feature | `16 – 2656` ms | স্ক্রিনে আঙুল রাখার গড় সময় |
+| `swipe_speed_mean_pxps` | Float Feature | `60 – 8449+` px/s | সোয়াইপ বা স্ক্রোল করার গড় গতি |
+| `swipe_distance_mean_px` | Float Feature | `7.5 – 1351+` px | প্রতি সোয়াইপে অতিক্রান্ত দূরত্ব |
+| `typing_speed_kpm` | Float Feature | `50 – 400` KPM | টাইপিং গতি (Keys Per Minute) |
+| `backspace_rate` | Float Feature | `0.0 – 0.50` | ব্যাকস্পেস চাপার হার (টাইপিং ভুল) |
+| `contact_size_mean` | Float Feature | `0.0175 – 0.0363` | স্ক্রিনে আঙুলের স্পর্শ-ক্ষেত্রফল |
+| `touch_x_mean`, `touch_y_mean` | Float Feature | Pixel coords | স্ক্রিনে ট্যাপের X, Y অবস্থান (Thumb Reach) |
+| `tap_accuracy` | Float Feature | `0.0 – 1.0` | সঠিক ট্যাপের অনুপাত (`1 - miss_rate`) |
+| `miss_rate` | Float Feature | `0.0 – 0.40` | টার্গেট মিস হওয়ার হার |
+| `reaction_time_mean_ms`, `reaction_time_norm` | Float Feature | `180 – 680` ms / `[0, 1]` | কগনিটিভ-মোটর রিঅ্যাকশন টাইম ও নরমালাইজড মান |
+| **`target_button_size`** | **Target Label** | **`0, 1, 2, 3` (25% each)** | **`0`:** Small (40dp) \| **`1`:** Default (48dp) \| **`2`:** Large (56dp) \| **`3`:** Extra Large (64dp) |
+
+---
+
+## 📚 অন্যান্য ডকুমেন্টেশন
+* **EDA রিপোর্ট:** [README_EDA_ANALYSIS.md](file:///C:/adavtive_dataset/README_EDA_ANALYSIS.md)
+* **Cold-Start বেঞ্চমার্ক, SHAP ও সেকশন ৯–১৫ বিস্তারিত:** [README_COLD_START_AND_SHAP.md](file:///C:/adavtive_dataset/README_COLD_START_AND_SHAP.md)
+* **বেসলাইন এক্সপেরিমেন্ট সামারি:** [README_BASELINE_EXPERIMENTS.md](file:///C:/adavtive_dataset/README_BASELINE_EXPERIMENTS.md)
