@@ -1,13 +1,13 @@
 # Adaptive Smartphone UI Dataset & Cold-Start ML Pipeline
 
-এই ফোল্ডারে (`adavtive_dataset`) **HMOG (Train)** এবং **SU-AIS BB-MAS (100% Unseen External Test)** র ডেটাসেট, প্রি-প্রসেসড ব্যালেন্সড ডেটাসেট, **১২টি মডেলের SOTA বেঞ্চমার্কিং**, এবং সম্পূর্ণ **Statistical, Calibration, Risk ও Batch-Size ভেরিফিকেশন** সংরক্ষিত আছে।
+এই রিপোজিটরিতে **HMOG (Train)** এবং **SU-AIS BB-MAS (100% Unseen External Test)** ডেটাসেট, প্রি-প্রসেসড ব্যালেন্সড ডেটাসেট, **১২টি ML মডেলের বেঞ্চমার্কিং**, **SHAP Explainability**, এবং সম্পূর্ণ **Statistical, Calibration, Risk, 95% Confidence Interval ও Batch-Size ভেরিফিকেশন** সংরক্ষিত আছে।
 
 ---
 
 ## 📁 প্রজেক্ট ফোল্ডার স্ট্রাকচার
 
 ```text
-adavtive_dataset/
+adaptive-ui-ml/
 ├── raw_data/
 │   ├── hmog/
 │   │   ├── hmog_activity_features.csv          (১০০ জন ইউজারের র সেশন ডেটা)
@@ -19,13 +19,15 @@ adavtive_dataset/
 │   ├── final_ready_dataset.csv                 (Train/Val: HMOG — ৫,৭৩৬ রো, ১০০ ইউজার, প্রতি ক্লাসে ২৫% [১,৪৩৪])
 │   └── bbmas_test_ready_dataset.csv            (External Test: BB-MAS — ৩,৫৮০ রো, ১১৬ ইউজার, প্রতি ক্লাসে ২৫% [৮৯৫])
 ├── saved_models/
-│   ├── HistGradientBoosting.pkl                (🏆 Champion Cold-Start Model — 91.87% Unseen Test Acc)
+│   ├── HistGradientBoosting.pkl                (Champion Cold-Start Model — 91.87% Unseen Test Acc)
 │   ├── robust_feature_scaler.pkl               (HMOG-এ ফিটকৃত RobustScaler — জিরো লিকেজ)
 │   └── ...                                     (বাকি ১১টি বেসলাইন মডেল: Hybrid Ensemble, LightGBM, CatBoost, XGBoost, RF, MLP, SVM ইত্যাদি)
 ├── paper_figures/
 │   ├── eda/                                    (EDA ফিগার fig1–fig5 ও summary table CSV)
-│   └── cold_start_shap/                        (সব মূল ফিগার fig6–fig10, Loss, Calibration, Risk, CI, Batch-Size ও CSV টেবিল)
-├── model_outputs/                              (৯৫% Confidence Interval ও রিপোর্ট CSV)
+│   ├── cold_start_shap/                        (সব মূল ফিগার fig6–fig10, Error, Calibration, Risk, CI, Batch-Size ও CSV টেবিল)
+│   ├── fig_feature_ablation_comparison.png     (ফিচার অ্যাবলেশন ফিগার)
+│   └── feature_ablation_experiment_results.csv (ফিচার অ্যাবলেশন টেবিল)
+├── model_outputs/                              (৯৫% Confidence Interval ও টেস্ট প্রেডিকশন CSV)
 ├── generate_ready_dataset.py                   (HMOG -> final_ready_dataset.csv স্ক্রিপ্ট)
 ├── generate_bbmas_test_dataset.py              (BB-MAS -> bbmas_test_ready_dataset.csv স্ক্রিপ্ট)
 ├── 01_exploratory_data_analysis_eda.ipynb      (সম্পূর্ণ EDA নোটবুক)
@@ -44,9 +46,24 @@ adavtive_dataset/
 | **Context Breakdown (Sitting vs. Walking)** | Sitting: **89.31%** (Macro **88.96%**) \| Walking: **95.57%** (Macro **95.41%**) |
 | **5-Step Shuffle-Split / 10-Seed Stability** | Shuffle-Split: **90.70 ± 0.66%** \| 10-Seed: **90.45 ± 0.54%** (`95% CI: [90.06%, 90.83%]`) |
 | **Bootstrap 95% CI (B = 2,000) & Wilson CI** | Bootstrap: **91.86% `[91.00%, 92.74%]`** \| Wilson Score: **91.87% `[90.93%, 92.72%]`** |
-| **Error Severity & Cost-Sensitive Risk** | Exact Match: **91.87%** \| Adjacent ±1 Error: **8.13%** \| **Severe Hazard = 0.00%** \| **94.62% Risk Reduction** (`0.0941` vs Static `1.7500`) |
+| **Error Direction & Cost-Sensitive Risk** | Exact Match: **91.87%** (`3,289`) \| `+1` Over-Size: **6.84%** (`245`) \| `-1` Under-Size: **1.28%** (`46`) \| **Severe ±2/±3 Hazard = 0.00%** \| **94.62% Risk Reduction** (`0.0941` vs Static `1.7500`) |
 | **Probability Calibration** | Brier Score: **0.0351** \| Expected Calibration Error (ECE): **5.38%** |
-| **Inference Speed** | **0.0081 ms / sample** (Android 60 FPS `16.6 ms` বাজেটের তুলনায় তাৎক্ষণিক) |
+| **Inference Speed** | **0.0099 ms / sample** (Android 60 FPS `16.6 ms` বাজেটের তুলনায় তাৎক্ষণিক) |
+
+---
+
+## 🖼️ আপডেটেড IEEE-স্টাইল ফিগার (300 DPI)
+
+| ফিগার | ভিজ্যুয়ালাইজেশন স্টাইল | ফাইল |
+| :--- | :--- | :--- |
+| **EDA Fig 1** | Shaded KDE Density Curves with Median Markers (HMOG vs. BB-MAS) | [fig1_feature_distributions.png](paper_figures/eda/fig1_feature_distributions.png) |
+| **EDA Fig 5** | Lower-Triangle Bubble-Size Pearson Correlation Matrix | [fig5_feature_correlation_matrix.png](paper_figures/eda/fig5_feature_correlation_matrix.png) |
+| **Fig 7** | Bubble Confusion Matrix with Non-Overlapping Error Labels | [fig7_champion_model_confusion_matrix.png](paper_figures/cold_start_shap/fig7_champion_model_confusion_matrix.png) |
+| **Fig 8** | Class-Wise SHAP Attribution Cleveland Dot Plot (4 UI Classes) | [fig8_shap_global_feature_importance_bar.png](paper_figures/cold_start_shap/fig8_shap_global_feature_importance_bar.png) |
+| **Fig 10** | Dual-Panel Single-User SHAP Attribution (HMOG Sitting `48dp` vs. Unseen BB-MAS Walking `56dp`) | [fig10_shap_waterfall_individual_sample.png](paper_figures/cold_start_shap/fig10_shap_waterfall_individual_sample.png) |
+| **Error Analysis** | Signed Step-Error (`-3` to `+3`) & 100% Stacked Context Bars | [fig_error_analysis_misclassifications.png](paper_figures/cold_start_shap/fig_error_analysis_misclassifications.png) |
+| **Risk Analysis** | Bubble Penalty Cost Matrix & Risk Reduction Ranking (`94.62%`) | [fig_risk_analysis_cost_evaluation.png](paper_figures/cold_start_shap/fig_risk_analysis_cost_evaluation.png) |
+| **Confidence Intervals** | 3-Panel Bootstrap KDE + Wilson Score CI, 10-Seed Forest & Per-Class F1 Intervals | [fig_confidence_intervals_evaluation.png](paper_figures/cold_start_shap/fig_confidence_intervals_evaluation.png) |
 
 ---
 
@@ -71,6 +88,6 @@ adavtive_dataset/
 ---
 
 ## 📚 অন্যান্য ডকুমেন্টেশন
-* **EDA রিপোর্ট:** [README_EDA_ANALYSIS.md](file:///C:/adavtive_dataset/README_EDA_ANALYSIS.md)
-* **Cold-Start বেঞ্চমার্ক, SHAP ও সেকশন ৯–১৫ বিস্তারিত:** [README_COLD_START_AND_SHAP.md](file:///C:/adavtive_dataset/README_COLD_START_AND_SHAP.md)
-* **বেসলাইন এক্সপেরিমেন্ট সামারি:** [README_BASELINE_EXPERIMENTS.md](file:///C:/adavtive_dataset/README_BASELINE_EXPERIMENTS.md)
+* **EDA রিপোর্ট:** [README_EDA_ANALYSIS.md](README_EDA_ANALYSIS.md)
+* **Cold-Start বেঞ্চমার্ক, SHAP ও সেকশন ৯–১৫ বিস্তারিত:** [README_COLD_START_AND_SHAP.md](README_COLD_START_AND_SHAP.md)
+* **বেসলাইন এক্সপেরিমেন্ট সামারি:** [README_BASELINE_EXPERIMENTS.md](README_BASELINE_EXPERIMENTS.md)

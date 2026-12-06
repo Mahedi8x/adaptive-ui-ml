@@ -1,13 +1,13 @@
 Algorithm,CV Accuracy (%),CV Precision (%),CV Recall (%),CV Macro F1 (%),CV Weighted F1 (%),Latency (ms)
-CatBoost,96.32,96.34,96.32,96.28,96.31,0.0034
-HistGradientBoosting,96.13,96.14,96.13,96.09,96.13,0.0155
-Hybrid Ensemble (XGB+LGBM+Cat),96.09,96.11,96.09,96.05,96.09,0.0204
-LightGBM,96.01,96.04,96.01,95.96,96.01,0.005
-XGBoost,95.1,95.12,95.1,95.05,95.09,0.0026
-Random Forest,91.63,91.74,91.63,91.52,91.56,0.0177
-Decision Tree (CART),89.63,89.68,89.63,89.36,89.53,0.0006
+CatBoost,96.32,96.34,96.32,96.28,96.31,0.0027
+HistGradientBoosting,96.13,96.14,96.13,96.09,96.13,0.0128
+Hybrid Ensemble (XGB+LGBM+Cat),96.09,96.11,96.09,96.05,96.09,0.0174
+LightGBM,96.01,96.04,96.01,95.96,96.01,0.0041
+XGBoost,95.1,95.12,95.1,95.05,95.09,0.002
+Random Forest,91.63,91.74,91.63,91.52,91.56,0.0191
+Decision Tree (CART),89.63,89.68,89.63,89.36,89.53,0.0003
 MLP Neural Network,85.3,85.62,85.3,85.23,85.36,0.0019
-Extra Trees,81.59,81.7,81.59,81.27,81.42,0.0218
-Support Vector Machine (SVM),79.22,79.64,79.22,79.06,79.25,0.1277
-K-Nearest Neighbors (KNN),75.38,75.62,75.38,75.15,75.24,0.0517
+Extra Trees,81.59,81.7,81.59,81.27,81.42,0.0286
+Support Vector Machine (SVM),79.22,79.64,79.22,79.06,79.25,0.0987
+K-Nearest Neighbors (KNN),75.38,75.62,75.38,75.15,75.24,0.0378
 Logistic Regression,70.76,71.19,70.76,70.57,70.8,0.0002

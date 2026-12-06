@@ -3,17 +3,17 @@
 
 > **Project:** Context-Aware Adaptive Smartphone UI Framework  
 > **Target Venue:** IEEE Transactions on Human-Machine Systems (THMS) / ACM TiiS  
-> **Associated Notebook:** [01_exploratory_data_analysis_eda.ipynb](file:///C:/adavtive_dataset/01_exploratory_data_analysis_eda.ipynb)  
-> **Generated Visualizations:** [paper_figures/eda/](file:///C:/adavtive_dataset/paper_figures/eda/)
+> **Associated Notebook:** [01_exploratory_data_analysis_eda.ipynb](01_exploratory_data_analysis_eda.ipynb)  
+> **Generated Visualizations:** [paper_figures/eda/](paper_figures/eda/)
 
 ---
 
-## 1. Balanced Dataset Overview & Unified Fitts' Law Processing
+## 1. Balanced Dataset Overview & Unified Fitts's Law Processing
 
 Both datasets were processed using identical multi-domain biomechanical equations (`generate_ready_dataset.py` & `generate_bbmas_test_dataset.py`) and strictly stratified to an **exact 25% : 25% : 25% : 25% class balance** with **0 missing values** and **0 overlapping subjects**:
 
-* **Training / CV Dataset (`HMOG`):** **5,736 interaction sessions** across **100 unique subjects** ([final_ready_dataset.csv](file:///C:/adavtive_dataset/processed/final_ready_dataset.csv)) — **1,434 sessions per class**.
-* **External Unseen Test Dataset (`SU-AIS BB-MAS`):** **3,580 interaction sessions** across **116 completely unseen subjects** ([bbmas_test_ready_dataset.csv](file:///C:/adavtive_dataset/processed/bbmas_test_ready_dataset.csv)) — **895 sessions per class**.
+* **Training / CV Dataset (`HMOG`):** **5,736 interaction sessions** across **100 unique subjects** ([final_ready_dataset.csv](processed/final_ready_dataset.csv)) — **1,434 sessions per class**.
+* **External Unseen Test Dataset (`SU-AIS BB-MAS`):** **3,580 interaction sessions** across **116 completely unseen subjects** ([bbmas_test_ready_dataset.csv](processed/bbmas_test_ready_dataset.csv)) — **895 sessions per class**.
 * **Combined Benchmark:** **9,316 balanced sessions** across **216 distinct human subjects** (Split Ratio: Train `49.25%` [80% HMOG], Internal Val `12.32%` [20% HMOG], External Unseen Test `38.43%` [BB-MAS]).
 
 ---
@@ -45,7 +45,7 @@ Both datasets were processed using identical multi-domain biomechanical equation
 | **Train (HMOG)** | `reaction_time_mean_ms` | 368.71 | 90.89 | 357.62 | 299.98 | 432.95 | 132.97 | 180.00 | 680.00 | +0.52 | +0.16 |
 | **Test (BB-MAS)** | `reaction_time_mean_ms` | 369.91 | 71.02 | 357.07 | 326.30 | 396.59 | 70.29 | 201.43 | 680.00 | +1.63 | +4.16 |
 
-*(Full CSV available at: [eda_summary_statistics_table.csv](file:///C:/adavtive_dataset/paper_figures/eda/eda_summary_statistics_table.csv))*
+*(Full CSV available at: [eda_summary_statistics_table.csv](paper_figures/eda/eda_summary_statistics_table.csv))*
 
 ---
 
@@ -64,8 +64,8 @@ Both datasets were processed using identical multi-domain biomechanical equation
 
 ## 4. EDA Publication Figures (300 DPI)
 
-1. **[fig1_feature_distributions.png](file:///C:/adavtive_dataset/paper_figures/eda/fig1_feature_distributions.png)**: Multi-panel KDE & histogram overlay comparing Train (`HMOG`) and External Test (`BB-MAS`), highlighting natural cross-device domain shift.
-2. **[fig2_outlier_boxplots.png](file:///C:/adavtive_dataset/paper_figures/eda/fig2_outlier_boxplots.png)**: Quartile dispersion & outlier boxplots justifying `RobustScaler` over `StandardScaler`.
-3. **[fig3_context_impact_sitting_vs_walking.png](file:///C:/adavtive_dataset/paper_figures/eda/fig3_context_impact_sitting_vs_walking.png)**: Split violin comparison showing significant increases in `miss_rate` and `reaction_time_mean_ms` during walking ($p < 0.0001$).
-4. **[fig4_class_distribution_balance.png](file:///C:/adavtive_dataset/paper_figures/eda/fig4_class_distribution_balance.png)**: Exact 25% class balance verification across both Train and External Test cohorts.
-5. **[fig5_feature_correlation_matrix.png](file:///C:/adavtive_dataset/paper_figures/eda/fig5_feature_correlation_matrix.png)**: Dual-panel Pearson correlation heatmaps across HMOG and BB-MAS.
+1. **[fig1_feature_distributions.png](paper_figures/eda/fig1_feature_distributions.png)**: Shaded KDE density curves with dashed median markers comparing Train (`HMOG`) and External Test (`BB-MAS`), highlighting natural cross-device domain shift.
+2. **[fig2_outlier_boxplots.png](paper_figures/eda/fig2_outlier_boxplots.png)**: Quartile dispersion & outlier boxplots justifying `RobustScaler` over `StandardScaler`.
+3. **[fig3_context_impact_sitting_vs_walking.png](paper_figures/eda/fig3_context_impact_sitting_vs_walking.png)**: Split violin comparison showing significant increases in `miss_rate` and `reaction_time_mean_ms` during walking ($p < 0.0001$).
+4. **[fig4_class_distribution_balance.png](paper_figures/eda/fig4_class_distribution_balance.png)**: Exact 25% class balance verification across both Train and External Test cohorts.
+5. **[fig5_feature_correlation_matrix.png](paper_figures/eda/fig5_feature_correlation_matrix.png)**: Lower-triangle bubble-size Pearson correlation matrix across HMOG and BB-MAS (circle area proportional to $|r|$).
