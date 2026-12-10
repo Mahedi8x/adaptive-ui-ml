@@ -1,0 +1,6 @@
+Class ID,UI Button Class,One-vs-Rest ROC AUC,Support (Test Taps)
+0,Small (40dp),0.9994,895
+1,Default (48dp),0.9866,895
+2,Large (56dp),0.9738,895
+3,Extra Large (64dp),0.9949,895
+Macro,Macro-Average (4 Classes),0.9887,3580

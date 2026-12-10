@@ -48,6 +48,7 @@ adaptive-ui-ml/
 | **Bootstrap 95% CI (B = 2,000) & Wilson CI** | Bootstrap: **91.86% `[91.00%, 92.74%]`** \| Wilson Score: **91.87% `[90.93%, 92.72%]`** |
 | **Error Direction & Cost-Sensitive Risk** | Exact Match: **91.87%** (`3,289`) \| `+1` Over-Size: **6.84%** (`245`) \| `-1` Under-Size: **1.28%** (`46`) \| **Severe ±2/±3 Hazard = 0.00%** \| **94.62% Risk Reduction** (`0.0941` vs Static `1.7500`) |
 | **Probability Calibration** | Brier Score: **0.0351** \| Expected Calibration Error (ECE): **5.38%** |
+| **Multi-Class ROC AUC (OvR)** | **0.9887** Macro AUC (`Small 0.9994`, `Default 0.9866`, `Large 0.9738`, `XL 0.9949`) |
 | **Inference Speed** | **0.0099 ms / sample** (Android 60 FPS `16.6 ms` বাজেটের তুলনায় তাৎক্ষণিক) |
 
 ---
@@ -64,6 +65,7 @@ adaptive-ui-ml/
 | **Error Analysis** | Signed Step-Error (`-3` to `+3`) & 100% Stacked Context Bars | [fig_error_analysis_misclassifications.png](paper_figures/cold_start_shap/fig_error_analysis_misclassifications.png) |
 | **Risk Analysis** | Bubble Penalty Cost Matrix & Risk Reduction Ranking (`94.62%`) | [fig_risk_analysis_cost_evaluation.png](paper_figures/cold_start_shap/fig_risk_analysis_cost_evaluation.png) |
 | **Confidence Intervals** | 3-Panel Bootstrap KDE + Wilson Score CI, 10-Seed Forest & Per-Class F1 Intervals | [fig_confidence_intervals_evaluation.png](paper_figures/cold_start_shap/fig_confidence_intervals_evaluation.png) |
+| **ROC AUC Analysis** | Per-Class One-vs-Rest ROC Curves (with Top-Left Zoom) & 12-Model AUC Ranking (`0.9887`) | [fig_roc_auc_multiclass_comparison.png](paper_figures/cold_start_shap/fig_roc_auc_multiclass_comparison.png) |
 
 ---
 

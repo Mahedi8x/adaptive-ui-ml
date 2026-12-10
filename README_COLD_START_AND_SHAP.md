@@ -1,7 +1,7 @@
 # Section 4.2: Cold-Start ML Benchmarking, SHAP Explainability & Statistical Verification
 
 > **Target Venue:** IEEE Transactions on Human-Machine Systems (THMS) / ACM TiiS  
-> **Primary Notebook (Sections 1–15):** [02_cold_start_ml_and_shap_analysis.ipynb](02_cold_start_ml_and_shap_analysis.ipynb)  
+> **Primary Notebook (Sections 1–16):** [02_cold_start_ml_and_shap_analysis.ipynb](02_cold_start_ml_and_shap_analysis.ipynb)  
 > **Figures & Result Tables:** [paper_figures/cold_start_shap/](paper_figures/cold_start_shap/)  
 > **Confidence Interval CSVs:** [model_outputs/](model_outputs/)  
 > **Trained Models & Scaler:** [saved_models/](saved_models/)
@@ -60,7 +60,7 @@ Across **12 ML algorithms** (Linear, Kernel SVM, KNN, CART Decision Tree, Random
 
 ---
 
-## 4. Complete Verification Suite (Notebook Sections 2.1 – 15)
+## 4. Complete Verification Suite (Notebook Sections 2.1 – 16)
 
 | Section | Verification Study | Key Quantitative Outcome (`HistGradientBoosting`) | Artifact |
 | :--- | :--- | :--- | :--- |
@@ -75,3 +75,4 @@ Across **12 ML algorithms** (Linear, Kernel SVM, KNN, CART Decision Tree, Random
 | **Sec 13** | Asymmetric Cost-Sensitive Risk Analysis | Bubble Penalty Matrix + Risk Reduction Ranking: Mean Risk **0.0941/tap** vs Static **1.7500** (**94.62% reduction**); **Severe Hazard = 0.00%** | [fig_risk_analysis_cost_evaluation.png](paper_figures/cold_start_shap/fig_risk_analysis_cost_evaluation.png) |
 | **Sec 14** | 95% Confidence Intervals | 3-Panel IEEE Summary: Bootstrap (`B=2000`) **91.86% `[91.00%, 92.74%]`**, Wilson **91.87% `[90.93%, 92.72%]`**, 10-Seed Forest & Per-Class F1 Intervals | [fig_confidence_intervals_evaluation.png](paper_figures/cold_start_shap/fig_confidence_intervals_evaluation.png) |
 | **Sec 15** | Batch-Size & Subsampling Audit | Full-Batch (`5,736`): **91.87%** vs 4/8/16 chunks (`40.36%–64.75%`), Tree subsample (`25%→100%`), MLP batch sweep (`≤65.20%`) | [fig_batch_size_sensitivity_audit.png](paper_figures/cold_start_shap/fig_batch_size_sensitivity_audit.png) |
+| **Sec 16** | Multi-Class OvR ROC AUC Analysis | Macro OvR AUC = **0.9887** (`Small 0.9994`, `Default 0.9866`, `Large 0.9738`, `XL 0.9949`) + 12-model AUC comparison | [fig_roc_auc_multiclass_comparison.png](paper_figures/cold_start_shap/fig_roc_auc_multiclass_comparison.png) |
