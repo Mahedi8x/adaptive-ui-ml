@@ -1,6 +1,6 @@
 Biomechanical Feature,Sitting Median,Walking Median,Mann-Whitney U,U-test p-value,Shift Verdict
-tap_accuracy,0.857,0.806,2490082.5,< 0.0001 ***,Highly Significant (p < 0.001)
 miss_rate,0.143,0.194,609041.5,< 0.0001 ***,Highly Significant (p < 0.001)
+tap_accuracy,0.857,0.806,2490082.5,< 0.0001 ***,Highly Significant (p < 0.001)
 reaction_time_norm,0.363,0.456,897041.5,< 0.0001 ***,Highly Significant (p < 0.001)
 reaction_time_mean_ms,339.91,380.515,897071.0,< 0.0001 ***,Highly Significant (p < 0.001)
 contact_size_mean,0.036,0.023,1835040.5,< 0.0001 ***,Highly Significant (p < 0.001)
