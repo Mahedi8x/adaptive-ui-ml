@@ -1,0 +1,14 @@
+Features Kept (K),Dropped at This Step,50-Run CV Acc (Mean ± Std),20% Holdout Acc (%),Unseen BB-MAS Acc (%),BB-MAS Macro F1 (%),CV Delta vs 13 (%),Status
+13,None (All 13),96.36% ± 0.80%,97.39%,90.87%,90.85%,+0.00%,BEST CV ACCURACY
+12,reaction_time_mean_ms,96.33% ± 0.76%,97.65%,91.34%,91.32%,-0.03%,BEST UNSEEN BB-MAS
+11,tap_accuracy,96.35% ± 0.79%,97.56%,91.17%,91.16%,-0.01%,
+10,touch_x_mean,95.60% ± 0.79%,97.04%,90.03%,90.02%,-0.76%,
+9,swipe_speed_mean_pxps,94.58% ± 0.83%,95.21%,89.11%,89.11%,-1.78%,
+8,swipe_distance_mean_px,91.38% ± 2.50%,93.03%,86.84%,86.89%,-4.98%,
+7,backspace_rate,86.10% ± 2.77%,85.80%,84.80%,84.81%,-10.26%,
+6,backspace_rate,82.01% ± 2.70%,80.31%,73.30%,73.06%,-14.35%,
+5,touch_y_mean,79.43% ± 1.76%,78.05%,69.75%,69.64%,-16.93%,
+4,typing_speed_kpm,77.02% ± 1.76%,75.17%,69.19%,69.07%,-19.34%,
+3,typing_speed_kpm,73.48% ± 1.50%,73.95%,68.85%,68.81%,-22.88%,
+2,context_is_walking,70.95% ± 1.71%,71.78%,70.03%,69.95%,-25.41%,
+1,reaction_time_norm,60.12% ± 1.76%,60.80%,56.70%,56.34%,-36.24%,
